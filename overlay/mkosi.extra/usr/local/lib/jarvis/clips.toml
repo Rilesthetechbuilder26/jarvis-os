@@ -1,0 +1,55 @@
+# MP3 voice clips for Jarvis OS — one file per fixed phrase.
+#
+# The MP3 files are NOT in this repo. Make them at the weekend with
+# the legal British male Jarvis voice (docs/VOICE.md), one file per
+# phrase, and put them in /var/lib/jarvis/clips/ on the Dot.
+# File names below are the names to save them as. The "text" is what
+# the clip says, so the list can be checked by reading it.
+#
+# Do NOT use Fish Audio MCU clips, film audio, or any recording of
+# Paul Bettany. Those are not licensed for this.
+
+[[clip]]
+id = "greeting"
+file = "greeting.mp3"
+text = "Good morning, Mr Stark."
+
+[[clip]]
+id = "good-evening"
+file = "good-evening.mp3"
+text = "Good evening, sir."
+
+[[clip]]
+id = "yes-mr-stark"
+file = "yes-mr-stark.mp3"
+text = "Yes, Mr Stark."
+
+[[clip]]
+id = "at-your-service"
+file = "at-your-service.mp3"
+text = "At your service, sir."
+
+[[clip]]
+id = "one-moment"
+file = "one-moment.mp3"
+text = "One moment, sir."
+
+[[clip]]
+id = "game-start"
+file = "game-start.mp3"
+text = "Very good, sir. Guess the song, Mr Stark."
+
+[[clip]]
+id = "correct"
+file = "correct.mp3"
+text = "Correct, Mr Stark. Well done, sir."
+
+[[clip]]
+id = "wrong-answer"
+file = "wrong-answer.mp3"
+text = "Not quite, sir. Shall I tell you the answer?"
+
+[[clip]]
+id = "goodbye"
+file = "goodbye.mp3"
+text = "Goodbye, Mr Stark."
