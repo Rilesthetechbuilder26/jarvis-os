@@ -1,0 +1,14 @@
+[Unit]
+Description=Jarvis MP3 voice clips player
+After=network.target pipewire.service
+Wants=pipewire.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/lib/jarvis/clips.py
+Restart=on-failure
+# Clips live in /var/lib/jarvis/clips/ (made at the weekend, not in the image).
+StateDirectory=jarvis
+
+[Install]
+WantedBy=multi-user.target
