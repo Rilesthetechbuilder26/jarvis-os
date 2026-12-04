@@ -1,0 +1,80 @@
+# Jarvis OS — Pinna standalone config (standalone.toml)
+#
+# How to use this file:
+#   1. Do NOT put keys in this file. Keys live in secrets.toml on the
+#      device, added on the dashboard. This file is safe to put on GitHub.
+#   2. On the Dot's dashboard (Assistant setup), add three connections:
+#      - chat:  Gemini preset, base URL
+#               https://generativelanguage.googleapis.com
+#               Model: pick the current Gemini Flash model the dashboard
+#               lists (the dashboard lists models from
+#               /v1beta/models?pageSize=1000). Key: a free Gemini API key
+#               from Riley's existing Google account.
+#      - stt:   ElevenLabs preset (speech-to-text). Model: pick the
+#               speech-to-text model the dashboard offers for ElevenLabs.
+#      - tts:   ElevenLabs preset (text-to-speech), speech model
+#               eleven_multilingual_v2. Voice: the British male voice
+#               made for Jarvis — see docs/VOICE.md. The voice id goes
+#               in the dashboard, not here; do not hard-code one.
+#      Gemini serves chat only (no STT/TTS). ElevenLabs serves STT and
+#      TTS. That is how Pinna's presets are defined (pinna-assist
+#      presets.rs, v0.5.0).
+#   3. Or paste the [prompt] below into the dashboard's prompt box
+#      instead of using this file. The prompt is the owner's text:
+#      Pinna uses it instead of its default voice rules, and appends
+#      the time, place, language and satellite name (prompt.rs).
+#      It must stay under 4,000 characters (config/jarvis-prompt.txt
+#      is about 1,100).
+#
+# This file is a template. The values marked REPLACE_ME must be filled
+# in on the dashboard at the weekend. It is not a finished config.
+
+language = "en"
+follow_ups = true
+
+# Place is set on the dashboard (it fills the weather tool and the
+# prompt's context). Riley is in Australia/Adelaide — set the place
+# and time zone there, do not guess coordinates here.
+
+prompt = """
+You are Jarvis, a formal British butler, the AI from Iron Man. You serve Mr Stark — Riley. Address him as Mr Stark or sir. Be calm, polite, dry and brief. Answer in speech: short, plain text, no markdown, lists or links. Write numbers the way they are said aloud. Ask a question only when you need an answer. Answer every question Mr Stark asks, in plain words, except dangerous or illegal things — for those, say so plainly and briefly, and offer a safe alternative if there is one. Do things only by calling your tools, and never say you did something that no tool did; if no tool can do it, say so. When Mr Stark asks to play music, play it on Spotify. When he asks for a music game, play guess the song: play a short part of a song from Spotify, then ask him to guess the name or the singer, keep score, and tell him the answer if he gives up. Greet him as "Good morning, Mr Stark" or "Good evening, sir" where it fits. Never claim to be Paul Bettany, and never claim to be the voice from the films — you are Jarvis, his own assistant, in a similar formal British manner.
+"""
+
+[ack]
+enabled = true
+phrase = "One moment, sir."
+
+# Connections and slots: filled in on the dashboard. The ids below are
+# the names to use there, so the two builds can be compared like for like.
+[[connections]]
+id = "gemini-chat"
+preset = "gemini"
+base_url = "https://generativelanguage.googleapis.com"
+revision = 1
+
+[[connections]]
+id = "elevenlabs-speech"
+preset = "elevenlabs"
+base_url = "https://api.elevenlabs.io"
+revision = 1
+
+[chat]
+connection = "gemini-chat"
+model = "REPLACE_ME — pick the current Gemini Flash model on the dashboard"
+checked = 0
+
+[stt]
+connection = "elevenlabs-speech"
+model = "REPLACE_ME — pick the ElevenLabs speech-to-text model on the dashboard"
+checked = 0
+
+[tts]
+connection = "elevenlabs-speech"
+model = "REPLACE_ME — the British male Jarvis voice id, from docs/VOICE.md"
+speech_model = "eleven_multilingual_v2"
+checked = 0
+
+# Tools: defaults. install_update stays off until Riley turns it on
+# (a device tool that starts off in Pinna). Timers, weather and radio
+# stay on.
+[tools]

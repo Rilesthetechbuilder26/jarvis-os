@@ -1,0 +1,10 @@
+# Example device identity for the image (secrets/device/pinnad.toml).
+#
+# This is an EXAMPLE, not a secret. Copy it to
+# secrets/device/pinnad.toml on the build machine when building from
+# source (Pinna runbook, step 2b), and change the name if you like.
+# pinnad refuses to start on a TOML error or an unknown key, so keep
+# this file to the [device] table only.
+
+[device]
+name = "jarvis-dot"
