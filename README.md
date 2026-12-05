@@ -1,7 +1,7 @@
 # Jarvis OS — Muse's build
 
 Jarvis OS is a custom voice-assistant operating system for the Amazon
-Echo Dot (2nd gen), built for Riley (Mr Stark). It is a fork and
+Echo Dot (2nd gen), built for Mr Stark. It is a fork and
 customisation of [Pinna](https://github.com/elsbrock/pinna) v0.9.0, not
 an operating system written from scratch.
 
@@ -28,11 +28,11 @@ games, and answers your questions.
   the manner of the MCU Jarvis. It is a similar voice, made with a
   legal voice service. It is not a clone or a sample of Paul Bettany,
   and no film audio is used. See `docs/VOICE.md`.
-- **Manner:** formal butler. He calls Riley "Mr Stark" or "sir".
+- **Manner:** formal butler. He calls you "Mr Stark" or "sir".
 - **Brain:** Gemini, through Pinna's Gemini adapter
   (`https://generativelanguage.googleapis.com`), with a free API key
-  from Riley's existing Google account. General questions, not just
-  timers and music. He answers every question Riley asks, except
+  from persons existing Google account. General questions, not just
+  timers and music. He answers every question that you asks, except
   dangerous or illegal things.
 - **MP3 voice clips:** fixed Jarvis phrases ("Yes, Mr Stark",
   "At your service, sir") can play from MP3 files stored on the Dot,
@@ -53,7 +53,7 @@ Updated 2026-12-06 for Pinna v0.9.0 (check only; see
 standalone as Jarvis. No custom image has been built or flashed.
 See `STATUS.md`
 for exactly what is done, what is prepared but untested, and what
-still needs Riley's PC and Dot at the weekend.
+still needs a PC and Dot at the weekend.
 
 **No flashable image was built tonight.** There is no
 `pinna.root.img` or `pinna-boot.img` in this repo, and none is claimed.
