@@ -37,14 +37,14 @@ games, and answers your questions.
 - **MP3 voice clips:** fixed Jarvis phrases ("Yes, Mr Stark",
   "At your service, sir") can play from MP3 files stored on the Dot,
   made with the same legal British male voice. Live TTS still answers
-  new questions. See `src/jarvis-clips/`.
+  new questions. See `overlay/mkosi.extra/usr/local/lib/jarvis/clips.py`.
 - **Spotify:** Spotify Connect is built into the OS with librespot, so
   the Dot shows up in the Spotify app as a device. "Hey Jarvis, play
   Spotify" works by voice. Needs Spotify Premium, which Riley has.
   See `docs/SPOTIFY.md`.
 - **Music games:** guess the song / music quiz. Jarvis plays a short
   part of a song from Spotify, Riley guesses the name or the singer,
-  Jarvis keeps score. See `src/music-game/`.
+  Jarvis keeps score. See `overlay/mkosi.extra/usr/local/lib/jarvis/game.py`.
 
 ## Status — honest
 
@@ -73,8 +73,8 @@ game) was only syntax-checked on the build machine.
 | `overlay/mkosi.extra/` | Files copied into the image: the clips player, the music game, its systemd unit. |
 | `scripts/apply-overlay.sh` | Copies this overlay onto a Pinna checkout. Weekend step, not run yet. |
 | `scripts/build-librespot.sh` | Builds librespot for the Dot from source. Weekend step, not run yet. |
-| `src/jarvis-clips/` | Design and code for the MP3 voice clips. |
-| `src/music-game/` | Design and code for guess the song. |
+| `overlay/mkosi.extra/usr/local/lib/jarvis/clips.py` | MP3 voice clips player, with `clips.toml` for the fixed phrases. |
+| `overlay/mkosi.extra/usr/local/lib/jarvis/game.py` | Guess the song / music quiz, with `spotify.py` for Spotify. |
 | `docs/VOICE.md` | The voice choice and the legal line. |
 | `docs/SPOTIFY.md` | How Spotify Connect and the game use Spotify. |
 | `docs/WEEKEND.md` | The weekend checklist: unlock, flash, Wi-Fi, keys, tests. |
