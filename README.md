@@ -2,7 +2,7 @@
 
 Jarvis OS is a custom voice-assistant operating system for the Amazon
 Echo Dot (2nd gen), built for Riley (Mr Stark). It is a fork and
-customisation of [Pinna](https://github.com/elsbrock/pinna) v0.5.0, not
+customisation of [Pinna](https://github.com/elsbrock/pinna) v0.9.0, not
 an operating system written from scratch.
 
 Say "Hey Jarvis" to the Dot, and Jarvis answers in a formal British
@@ -11,8 +11,8 @@ games, and answers your questions.
 
 ## What it is
 
-- **Base:** Pinna v0.5.0 (`elsbrock/pinna`, commit
-  `13f8c07a33aa1288a91c2d04b929f8f520e7784e`, tag `v0.5.0`), MIT licence.
+- **Base:** Pinna v0.9.0 (`elsbrock/pinna`, commit
+  `f028e0a218ffce2ee75377689289ad7465e59fa1`, tag `v0.9.0`), MIT licence.
   Debian trixie for 32-bit ARM, built with mkosi, Rust daemon `pinnad`.
 - **Device:** Echo Dot (2nd gen), model RS03QR, codename `biscuit`,
   512 MB RAM, 4 GB storage. Fire OS 6575.1 build 8888 is the last stock
@@ -48,8 +48,10 @@ games, and answers your questions.
 
 ## Status — honest
 
-This is Muse's build for the weekend build-off: Muse builds one Jarvis
-OS, Riley builds his own, then they compare them. See `STATUS.md`
+Updated 2026-12-06 for Pinna v0.9.0 (check only; see
+`../UPDATE-0.9.0.md`). Riley's Dot already runs stock Pinna 0.9.0
+standalone as Jarvis. No custom image has been built or flashed.
+See `STATUS.md`
 for exactly what is done, what is prepared but untested, and what
 still needs Riley's PC and Dot at the weekend.
 
@@ -93,7 +95,7 @@ Short version. Full version: `BUILD.md` and `docs/WEEKEND.md`.
 2. Unlock once with firebreak, on the PC, with a micro-USB data cable
    (the Vivo Y11s cord works). About 10 minutes, PC free, no Apex
    Legends while it runs.
-3. On the PC, clone Pinna v0.5.0, copy this overlay in with
+3. On the PC, clone Pinna v0.9.0, copy this overlay in with
    `scripts/apply-overlay.sh`, build with `just all`, flash with
    `scripts/flash-gen2.sh` (see the Pinna runbook
    `docs/runbook-first-flash.md` in the Pinna repo).

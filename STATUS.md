@@ -83,3 +83,27 @@ Riley builds his own with help, then they compare them
    login, music-game token, MP3 clips.
 5. Test (docs/WEEKEND.md), then Riley builds his, then compare
    (docs/COMPARE.md).
+
+
+## Update check 2026-12-06 — Pinna v0.9.0
+
+Check only, no image built, nothing flashed, nothing pushed.
+Full report: `../UPDATE-0.9.0.md`.
+
+- Riley's Dot already runs stock Pinna 0.9.0 standalone as Jarvis
+  (Hey Jarvis, Gemini `gemini-3.8-flash`, ElevenLabs `scribe_v2`,
+  Daniel voice). This repo's base was updated in docs/config from
+  v0.5.0 to v0.9.0 (`f028e0a218ffce2ee75377689289ad7465e59fa1`).
+- Overlay paths still exist in 0.9.0 (`mkosi/mkosi.conf.d/`,
+  `mkosi/mkosi.extra/`); `standalone.toml` fields used here are
+  unchanged in shape. New in 0.6–0.9: better mic/echo handling,
+  Echo Dot 5th gen, speaker recognition/People, notes, calendars,
+  optional web search (Anthropic/OpenRouter only), wake/timer sounds.
+- Orange ring: colours are constants in
+  `crates/pinna-hal/src/anim.rs`, mirrored in `design/ring.ts`.
+  Patch plan in `docs/LED-RING.md` and
+  `patches/0001-orange-ring.patch` (not applied to upstream).
+- Still untested: librespot, MP3 clips, music game, orange patch,
+  and the whole custom image. Flashing erases the Dot's settings;
+  copy keys/prompt/password/Wi-Fi down first. No flashing without
+  Riley's yes.

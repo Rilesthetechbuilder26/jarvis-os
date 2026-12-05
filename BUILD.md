@@ -2,13 +2,13 @@
 
 ## What this build is
 
-A customisation of Pinna v0.5.0, not a build from scratch. The
+A customisation of Pinna v0.9.0, not a build from scratch. The
 overlay in this repo (config, clips player, music game, mkosi
 fragment, scripts) is applied to a Pinna checkout, then Pinna's own
 build makes the image.
 
-- Pinna: https://github.com/elsbrock/pinna, v0.5.0, commit
-  `13f8c07a33aa1288a91c2d04b929f8f520e7784e`
+- Pinna: https://github.com/elsbrock/pinna, v0.9.0, commit
+  `f028e0a218ffce2ee75377689289ad7465e59fa1` (released 2026-12-05)
 - Image: Debian trixie, 32-bit ARM (`arm`), read-only erofs root in
   signed A/B slots (768 MiB each), kernel Debian 6.12 with
   LibreEcho MT8163 board support, Rust `pinnad` daemon.
@@ -42,11 +42,17 @@ Tools the build needs (from Pinna's `justfile`, `flake.nix` and
   Wake word models and firmware are fetched into `blobs/` by
   `just models` and `just firmware` — never committed.
 
-## Exact build commands (on Riley's PC, weekend)
+## Exact build commands (on Riley's Windows PC, in WSL2 Ubuntu x86_64)
+
+Pinna builds on x86_64 Linux. On Windows use WSL2, clone into the
+Linux home folder (not /mnt/c), install Nix with flakes inside WSL,
+then run the commands below inside `nix develop`. Flashing a
+self-signed build is a key change: flash root and boot together;
+project OTA updates will be off for that build.
 
 ```sh
 # 1. Pinna upstream (read-only reference beside this repo)
-git clone https://github.com/elsbrock/pinna.git --branch v0.5.0 pinna
+git clone https://github.com/elsbrock/pinna.git --branch v0.9.0 pinna
 cd pinna
 
 # 2. Dev shell (recommended)
