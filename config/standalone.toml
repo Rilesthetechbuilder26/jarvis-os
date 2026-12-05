@@ -18,7 +18,7 @@
 #               in the dashboard, not here; do not hard-code one.
 #      Gemini serves chat only (no STT/TTS). ElevenLabs serves STT and
 #      TTS. That is how Pinna's presets are defined (pinna-assist
-#      presets.rs, v0.5.0).
+#      presets.rs, checked again in v0.9.0).
 #   3. Or paste the [prompt] below into the dashboard's prompt box
 #      instead of using this file. The prompt is the owner's text:
 #      Pinna uses it instead of its default voice rules, and appends
@@ -60,17 +60,17 @@ revision = 1
 
 [chat]
 connection = "gemini-chat"
-model = "REPLACE_ME — pick the current Gemini Flash model on the dashboard"
+model = "gemini-3.8-flash"  # 2.5 models 404 on Riley's new JARVIS AI project
 checked = 0
 
 [stt]
 connection = "elevenlabs-speech"
-model = "REPLACE_ME — pick the ElevenLabs speech-to-text model on the dashboard"
+model = "scribe_v2"
 checked = 0
 
 [tts]
 connection = "elevenlabs-speech"
-model = "REPLACE_ME — the British male Jarvis voice id, from docs/VOICE.md"
+model = "onwK4e9ZLuTAKqWW03F9"  # ElevenLabs Daniel, chosen 2026-12-05; re-check on dashboard after any flash
 speech_model = "eleven_multilingual_v2"
 checked = 0
 
