@@ -1,5 +1,10 @@
 # Weekend checklist — Saturday 5 – Sunday 6 December 2026
 
+> Superseded in part 2026-12-06: unlock + stock Pinna 0.9.0 flash +
+> Jarvis dashboard setup are already done and working. Build base is
+> now Pinna v0.9.0. See `../../UPDATE-0.9.0.md`. No flashing without
+> Riley's yes; flashing erases Dot settings.
+
 Riley's plan: build Jarvis on the Dot over this weekend. Muse builds
 one Jarvis OS (this repo), Riley builds his own with help, then they
 compare them (`docs/COMPARE.md`).
@@ -43,7 +48,7 @@ On the PC (Windows 11 — use WSL / a Linux shell; Pinna's build is
 Linux-first, see `BUILD.md`):
 
 ```sh
-git clone https://github.com/elsbrock/pinna.git --branch v0.5.0 pinna
+git clone https://github.com/elsbrock/pinna.git --branch v0.9.0 pinna
 git clone https://github.com/<username>/jarvis-os.git
 cd pinna
 ../jarvis-os/scripts/build-librespot.sh   # if Spotify Connect is wanted
