@@ -4,7 +4,7 @@
 # WEEKEND STEP. Not run yet. Run it on Riley's PC, from the Pinna
 # checkout, with this repo beside it:
 #
-#   git clone https://github.com/elsbrock/pinna.git --branch v0.5.0 pinna
+#   git clone https://github.com/elsbrock/pinna.git --branch v0.9.0 pinna
 #   git clone https://github.com/<username>/jarvis-os.git
 #   cd pinna
 #   ../jarvis-os/scripts/apply-overlay.sh ../jarvis-os
