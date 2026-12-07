@@ -222,7 +222,7 @@ jobs:
               sys.exit("build-root.sh: private-key check not found; upstream changed, review before building")
           s = s.replace(old_key, 'echo "CI: no private key here by design; building the raw root only, Riley seals locally."')
           # 2. The seal step at the end: replace with a loud notice.
-          marker = 'cargo run -q --release --manifest-path "$root/Cargo.toml" -p pinna-image -- \\\n  seal --key "$root/secrets/release.key"'
+marker = '"${image[@]}" seal --key "$root/secrets/release.key"'
           if marker not in s:
               sys.exit("build-root.sh: seal command not found; upstream changed, review before building")
           head, _, tail = s.partition(marker)
