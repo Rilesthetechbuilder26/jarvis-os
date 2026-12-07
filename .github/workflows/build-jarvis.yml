@@ -1,0 +1,323 @@
+# Build the Jarvis OS image on GitHub Actions (manual trigger only).
+#
+# Why: WSL's mkosi sandbox cannot resolve deb.debian.org on Riley's PC
+# (host DNS works; sandbox apt fails). GitHub's Linux runners do not
+# have that problem.
+#
+# Signing — read this first:
+#   * Riley's PRIVATE key (~/pinna/secrets/release.key on his PC) is
+#     NEVER put in GitHub: not in the repo, not as a secret, not as a
+#     workflow input. Do not add it.
+#   * The workflow takes Riley's PUBLIC key as an input. Pinna compiles
+#     secrets/release.pub into pinna-init/pinnactl, so the boot image
+#     and the root binaries trust Riley's key, and only Riley's key.
+#   * CI therefore cannot seal the root image (sealing needs the
+#     private key, and pinna-image refuses to seal with a key whose
+#     public half is not the compiled-in one). CI uploads the raw,
+#     UNSEALED erofs root. Riley seals it on his PC with his key
+#     before flashing. See BUILD.md, "GitHub Actions build".
+#   * The raw root artifact must never be flashed as-is.
+#
+# Nothing here publishes a release or touches the Dot.
+
+name: Build Jarvis OS image
+
+"on":
+  workflow_dispatch:
+    inputs:
+      release_pub:
+        description: "Riley's release PUBLIC key: contents of ~/pinna/secrets/release.pub (64 hex chars). Public only — never the .key file."
+        required: true
+        type: string
+      version:
+        description: "Jarvis image version (semantic version, always increasing; Update 1 = 1.0.0)"
+        required: true
+        default: "1.0.0"
+        type: string
+      profile:
+        description: "update1 = orange ring + Jarvis updates address, Spotify/game/movies services off. full = also enable those services (librespot binary still not built in CI)."
+        required: true
+        default: "update1"
+        type: choice
+        options:
+          - update1
+          - full
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-jarvis
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      PINNA_TAG: v0.9.0
+      # Tag v0.9.0 as checked 2026-12-06. If upstream ever moves the
+      # tag, this fails loudly instead of building something else.
+      PINNA_COMMIT: f028e0a218ffce2ee75377689289ad7465e59fa1
+      JARVIS_VERSION: ${{ inputs.version }}
+      JARVIS_PROFILE: ${{ inputs.profile }}
+    steps:
+      - name: Check out jarvis-os
+        uses: actions/checkout@v4
+        with:
+          path: jarvis-os
+
+      - name: Validate inputs (public key only, no secrets)
+        env:
+          RELEASE_PUB: ${{ inputs.release_pub }}
+        run: |
+          set -euo pipefail
+          pub="$(printf '%s' "$RELEASE_PUB" | tr -d '[:space:]' | tr 'A-F' 'a-f')"
+          if ! printf '%s' "$pub" | grep -Eq '^[0-9a-f]{64}$'; then
+            echo "::error::release_pub must be exactly 64 hex characters (the contents of secrets/release.pub)."
+            echo "If you pasted release.key by mistake, stop: rotate the key on your PC with just keygen after moving the old key away, and never paste it again."
+            exit 1
+          fi
+          if ! printf '%s' "$JARVIS_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::version must be a semantic version such as 1.0.0"
+            exit 1
+          fi
+          echo "JARVIS_RELEASE_PUB=$pub" >> "$GITHUB_ENV"
+          echo "Public key accepted (64 hex). It is public; it will be compiled into the image."
+
+      - name: Clone Pinna v0.9.0
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$PINNA_TAG" https://github.com/elsbrock/pinna.git pinna
+          got="$(git -C pinna rev-parse HEAD)"
+          echo "Pinna $PINNA_TAG at $got"
+          if [ "$got" != "$PINNA_COMMIT" ]; then
+            echo "::error::Pinna $PINNA_TAG is $got, expected $PINNA_COMMIT. Check upstream before building."
+            exit 1
+          fi
+
+      - name: Install Riley's public key (compiled in; no private key in CI)
+        run: |
+          set -euo pipefail
+          mkdir -p pinna/secrets
+          printf '%s\n' "$JARVIS_RELEASE_PUB" > pinna/secrets/release.pub
+          test ! -e pinna/secrets/release.key || { echo "::error::a private key exists in CI; refusing to build"; exit 1; }
+          echo "secrets/release.pub written; secrets/release.key absent, as required."
+
+      - name: Orange ring (exact 255,77,0 / 255,128,0, both files)
+        run: |
+          set -euo pipefail
+          anim=pinna/crates/pinna-hal/src/anim.rs
+          ring=pinna/design/ring.ts
+          test -f "$anim" && test -f "$ring" || { echo "::error::ring colour files not found in Pinna $PINNA_TAG"; exit 1; }
+          # Fail loudly if upstream colours changed: each pattern must match once.
+          for pat in 'Rgb::new(72, 185, 255)' 'Rgb::new(90, 220, 230)' 'Rgb::new(120, 200, 255)'; do
+            grep -qF "$pat" "$anim" || { echo "::error::$anim: expected stock colour $pat not found"; exit 1; }
+          done
+          for pat in 'listening: [72, 185, 255]' 'speaking: [90, 220, 230]' 'volume: [120, 200, 255]'; do
+            grep -qF "$pat" "$ring" || { echo "::error::$ring: expected stock colour $pat not found"; exit 1; }
+          done
+          sed -i \
+            -e 's/Rgb::new(72, 185, 255)/Rgb::new(255, 77, 0)/' \
+            -e 's/Rgb::new(90, 220, 230)/Rgb::new(255, 128, 0)/' \
+            -e 's/Rgb::new(120, 200, 255)/Rgb::new(255, 77, 0)/' \
+            "$anim"
+          sed -i \
+            -e 's/listening: \[72, 185, 255\]/listening: [255, 77, 0]/' \
+            -e 's/speaking: \[90, 220, 230\]/speaking: [255, 128, 0]/' \
+            -e 's/volume: \[120, 200, 255\]/volume: [255, 77, 0]/' \
+            "$ring"
+          grep -qF 'LISTENING: Rgb = Rgb::new(255, 77, 0)' "$anim" || { echo "::error::orange LISTENING not in $anim"; exit 1; }
+          grep -qF 'SPEAKING: Rgb = Rgb::new(255, 128, 0)' "$anim" || { echo "::error::orange SPEAKING not in $anim"; exit 1; }
+          grep -qF 'VOLUME: Rgb = Rgb::new(255, 77, 0)' "$anim" || { echo "::error::orange VOLUME not in $anim"; exit 1; }
+          grep -qF 'listening: [255, 77, 0]' "$ring" || { echo "::error::orange listening not in $ring"; exit 1; }
+          grep -qF 'speaking: [255, 128, 0]' "$ring" || { echo "::error::orange speaking not in $ring"; exit 1; }
+          grep -qF 'volume: [255, 77, 0]' "$ring" || { echo "::error::orange volume not in $ring"; exit 1; }
+          echo "Orange ring verified in anim.rs and ring.ts."
+
+      - name: Apply Jarvis overlay and device config
+        run: |
+          set -euo pipefail
+          cd pinna
+          ../jarvis-os/scripts/apply-overlay.sh ../jarvis-os
+          # Device config: Jarvis update address baked in (verified on
+          # Riley's PC 2026-12-07: pinnad.toml [update] manifest
+          # replaces the Pinna channel). No secrets in this file.
+          cp ../jarvis-os/config/device-example.toml secrets/device/pinnad.toml
+          grep -qF '[update]' secrets/device/pinnad.toml || { echo "::error::[update] missing from pinnad.toml"; exit 1; }
+          grep -qF 'manifest = "https://rilesthetechbuilder26.github.io/jarvis-os/manifest.json"' secrets/device/pinnad.toml \
+            || { echo "::error::Jarvis update manifest address missing from pinnad.toml"; exit 1; }
+          # Overlay files must be in the image tree.
+          for f in \
+            mkosi/mkosi.conf.d/20-jarvis.conf \
+            mkosi/mkosi.extra/usr/local/lib/jarvis/clips.py \
+            mkosi/mkosi.extra/usr/lib/systemd/system-preset/50-jarvis.preset \
+            secrets/device/standalone.toml \
+            secrets/device/pinnad.toml; do
+            test -f "$f" || { echo "::error::overlay file missing: $f"; exit 1; }
+          done
+          # Notes off is Riley's choice; it is a dashboard/standalone
+          # setting, documented in config/standalone.toml. Fail if the
+          # note disappears so nobody re-enables Notes by accident.
+          grep -qi 'Notes OFF' secrets/device/standalone.toml \
+            || { echo "::error::Notes OFF note missing from standalone.toml"; exit 1; }
+          if [ "$JARVIS_PROFILE" = "update1" ]; then
+            preset=mkosi/mkosi.extra/usr/lib/systemd/system-preset/50-jarvis.preset
+            # Update 1 has no Spotify Connect/librespot yet, and the
+            # game/movies services arrive in Updates 2 and 3. Keep
+            # their units dormant so a missing librespot binary cannot
+            # fail the trial boot.
+            sed -i \
+              -e 's/^enable jarvis-librespot\.service$/disable jarvis-librespot.service/' \
+              -e 's/^enable jarvis-game\.service$/disable jarvis-game.service/' \
+              -e 's/^enable jarvis-movies\.service$/disable jarvis-movies.service/' \
+              "$preset"
+            grep -q '^disable jarvis-librespot.service$' "$preset" || { echo "::error::librespot preset not disabled for update1"; exit 1; }
+            grep -q '^enable jarvis-clips.service$' "$preset" || { echo "::error::clips preset missing"; exit 1; }
+            echo "Profile update1: librespot/game/movies services disabled, clips enabled."
+          fi
+          # Nix builds only git-tracked files in a flake checkout.
+          git add -A -- . ':!secrets'
+          git status --short | head -50
+
+      - name: Allow unprivileged user namespaces for mkosi sandbox
+        run: |
+          set -euo pipefail
+          # Ubuntu 24.04 runners restrict unprivileged user namespaces
+          # via AppArmor; mkosi's sandbox needs them.
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          fi
+          sysctl kernel.unprivileged_userns_clone 2>/dev/null || true
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Cache cargo and dashboard builds
+        uses: actions/cache@v4
+        with:
+          path: |
+            pinna/target
+            ~/.cargo/registry
+            ~/.cargo/git
+            pinna/dashboard/node_modules
+          key: jarvis-${{ runner.os }}-pinna-${{ env.PINNA_TAG }}-${{ hashFiles('pinna/Cargo.lock', 'pinna/dashboard/package-lock.json') }}
+          restore-keys: |
+            jarvis-${{ runner.os }}-pinna-${{ env.PINNA_TAG }}-
+
+      - name: Patch build-root.sh to skip sealing in CI (raw root out)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, sys
+          p = pathlib.Path("pinna/scripts/build-root.sh")
+          s = p.read_text()
+          # 1. The private-key requirement: CI has no private key by design.
+          old_key = '[ -s "$root/secrets/release.key" ] || { echo "no secrets/release.key (run: just keygen)" >&2; exit 1; }'
+          if old_key not in s:
+              sys.exit("build-root.sh: private-key check not found; upstream changed, review before building")
+          s = s.replace(old_key, 'echo "CI: no private key here by design; building the raw root only, Riley seals locally."')
+          # 2. The seal step at the end: replace with a loud notice.
+          marker = 'cargo run -q --release --manifest-path "$root/Cargo.toml" -p pinna-image -- \\\n  seal --key "$root/secrets/release.key"'
+          if marker not in s:
+              sys.exit("build-root.sh: seal command not found; upstream changed, review before building")
+          head, _, tail = s.partition(marker)
+          # Drop the rest of the seal command line(s) up to the blank line / EOF.
+          lines = tail.splitlines(keepends=True)
+          kept = []
+          skipping = True
+          for line in lines:
+              if skipping and (line.strip().endswith("\\") or "seal" in line or "$out" in line):
+                  if not line.rstrip().endswith("\\"):
+                      skipping = False
+                  continue
+              skipping = False
+              kept.append(line)
+          s = head + 'echo "CI: raw root at $outdir/$raw (UNSEALED). Seal on Riley\'s PC with his release.key before flashing."\n' + "".join(kept)
+          if "seal --key" in s:
+              sys.exit("build-root.sh: seal command still present after patch; refusing")
+          p.write_text(s)
+          print("build-root.sh patched for CI: raw root only, no sealing, no private key.")
+          PY
+          bash -n pinna/scripts/build-root.sh
+
+      - name: Build Jarvis image (kernel, models, root raw, boot)
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          {
+            echo "Jarvis OS CI build"
+            echo "version: $JARVIS_VERSION"
+            echo "profile: $JARVIS_PROFILE"
+            echo "pinna: $PINNA_TAG $PINNA_COMMIT"
+            echo "jarvis-os: $GITHUB_SHA"
+            echo "started: $(date -u +%FT%TZ)"
+          } | tee artifacts/VERSION.txt
+          cd pinna
+          nix develop --cores 4 --max-jobs 2 -c bash -euo pipefail -c '
+            just kernel
+            just models firmware wmt rust-arm ladspa web
+            scripts/assemble-rootfs-extra.sh
+            PINNA_VERSION="$JARVIS_VERSION" scripts/build-root.sh
+            just bootimg
+            ls -l mkosi/mkosi.output/pinna.root-arm.raw build/pinna-boot.img
+          ' 2>&1 | tee ../artifacts/build.log
+
+      - name: Stage artifacts (raw root is UNSEALED — do not flash)
+        run: |
+          set -euo pipefail
+          test -s pinna/mkosi/mkosi.output/pinna.root-arm.raw || { echo "::error::raw root image missing"; exit 1; }
+          test -s pinna/build/pinna-boot.img || { echo "::error::boot image missing"; exit 1; }
+          cp pinna/mkosi/mkosi.output/pinna.root-arm.raw "artifacts/jarvis-$JARVIS_VERSION.root.raw"
+          cp pinna/build/pinna-boot.img artifacts/pinna-boot.img
+          cat > artifacts/README-DO-NOT-FLASH-YET.txt <<EOF
+          Jarvis $JARVIS_VERSION (profile $JARVIS_PROFILE), built on GitHub Actions.
+          Pinna base: $PINNA_TAG ($PINNA_COMMIT). Orange ring 255,77,0.
+          Jarvis update address baked in. Notes off, statistics off,
+          Install updates Manually — confirm in the dashboard after flashing.
+
+          jarvis-$JARVIS_VERSION.root.raw is the UNSEALED erofs root.
+          DO NOT FLASH IT. Seal it on Riley's PC with his private key
+          (~/pinna/secrets/release.key, never in GitHub), then verify:
+
+            cd ~/pinna
+            nix develop
+            cargo run -q --release -p pinna-image -- key
+            cargo run -q --release -p pinna-image -- seal \\
+              --key secrets/release.key --version $JARVIS_VERSION \\
+              ~/jarvis-ci/jarvis-$JARVIS_VERSION.root.raw build/pinna.root.img
+            cargo run -q --release -p pinna-image -- verify \\
+              --pubkey secrets/release.pub build/pinna.root.img
+            cp ~/jarvis-ci/pinna-boot.img build/pinna-boot.img
+            ls -l build/pinna.root.img build/pinna-boot.img
+
+          The "key" command must print the same public key that was
+          given to the workflow, from secrets/release.pub. Flash root
+          and boot together, only with Riley's yes. Flashing erases
+          the Dot's settings; re-enter Wi-Fi, password, keys, prompt.
+          EOF
+          (cd artifacts && sha256sum -- "jarvis-$JARVIS_VERSION.root.raw" pinna-boot.img VERSION.txt README-DO-NOT-FLASH-YET.txt > SHA256SUMS)
+          ls -lh artifacts
+          cat artifacts/SHA256SUMS
+
+      - name: Upload Jarvis image artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-${{ inputs.version }}-${{ inputs.profile }}
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-build-log-failed
+          path: |
+            artifacts/build.log
+            artifacts/VERSION.txt
+          if-no-files-found: ignore
+          retention-days: 14
