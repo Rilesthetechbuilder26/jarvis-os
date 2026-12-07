@@ -1,0 +1,24 @@
+[Unit]
+Description=Jarvis Spotify Connect player (librespot)
+After=network-online.target pipewire.service
+Wants=network-online.target pipewire.service
+
+[Service]
+Type=simple
+# Update 2 (Wi-Fi): Spotify in Jarvis. The binary is built by
+# scripts/build-librespot.sh and copied into the image by
+# scripts/apply-overlay.sh. Login is by Spotify app discovery on
+# home Wi-Fi (pick JARVIS as the device once); cached credentials
+# live in /var/lib/jarvis/librespot on the Dot, never in this repo.
+# No Spotify password or token is in this unit or the image.
+# Verify on the Dot: audio backend through PipeWire, wake word over
+# music, and that this unit is enabled (systemctl enable
+# jarvis-librespot) — enabling is a PC/Dot test step, see
+# docs/SPOTIFY.md.
+ExecStart=/usr/local/bin/librespot --name JARVIS --cache /var/lib/jarvis/librespot --system-cache /var/lib/jarvis/librespot --disable-audio-cache --bitrate 320
+Restart=on-failure
+RestartSec=5
+StateDirectory=jarvis jarvis/librespot
+
+[Install]
+WantedBy=multi-user.target

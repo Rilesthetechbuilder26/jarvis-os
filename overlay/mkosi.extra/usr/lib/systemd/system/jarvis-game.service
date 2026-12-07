@@ -1,0 +1,15 @@
+[Unit]
+Description=Jarvis music game (guess the song)
+After=network-online.target jarvis-librespot.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/usr/local/lib/jarvis
+ExecStart=/usr/bin/python3 /usr/local/lib/jarvis/game_server.py
+Restart=on-failure
+RestartSec=5
+StateDirectory=jarvis
+
+[Install]
+WantedBy=multi-user.target

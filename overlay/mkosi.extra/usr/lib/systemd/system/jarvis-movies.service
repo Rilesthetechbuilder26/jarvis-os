@@ -1,0 +1,19 @@
+[Unit]
+Description=Jarvis movies tool (cinemas + Movie Library)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/usr/local/lib/jarvis
+ExecStart=/usr/bin/python3 /usr/local/lib/jarvis/movies_server.py
+Restart=on-failure
+RestartSec=5
+StateDirectory=jarvis jarvis/cache
+# Config and secrets live in /var/lib/jarvis/movies.json on the Dot
+# only (mode 600): town/cinema, cinema API key, library bridge or
+# export file. See config/movies-example.json and docs/MOVIES.md.
+# Nothing secret is in this unit, the image, or the repo.
+
+[Install]
+WantedBy=multi-user.target
