@@ -139,7 +139,8 @@ jobs:
         run: |
           set -euo pipefail
           cd pinna
-          ../jarvis-os/scripts/apply-overlay.sh ../jarvis-os
+          chmod +x ../jarvis-os/scripts/*.sh
+          bash ../jarvis-os/scripts/apply-overlay.sh ../jarvis-os
           # Device config: Jarvis update address baked in (verified on
           # Riley's PC 2026-12-07: pinnad.toml [update] manifest
           # replaces the Pinna channel). No secrets in this file.
