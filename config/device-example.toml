@@ -3,8 +3,21 @@
 # This is an EXAMPLE, not a secret. Copy it to
 # secrets/device/pinnad.toml on the build machine when building from
 # source (Pinna runbook, step 2b), and change the name if you like.
-# pinnad refuses to start on a TOML error or an unknown key, so keep
-# this file to the [device] table only.
+# pinnad refuses to start on a TOML error or an unknown key.
+#
+# VERIFY BEFORE BAKING INTO THE FIRST IMAGE: check in the Pinna
+# v0.9.0 checkout on Riley's PC that pinnad.toml accepts the
+# [update] table below (Pinna configure docs describe it; an older
+# note here said keep this file to [device] only, which may be
+# stale). If it is refused, set [update] once over SSH in
+# /var/lib/pinna/pinnad.toml after first flash instead.
+# Jarvis updates, not Pinna updates: this address replaces Pinna's
+# update channel, so the Dot never installs Pinna releases.
+# Defaults to confirm in the dashboard after first flash:
+# Install updates = Manually, statistics off, Notes off.
 
 [device]
 name = "jarvis-dot"
+
+[update]
+manifest = "https://rilesthetechbuilder26.github.io/jarvis-os/manifest.json"
