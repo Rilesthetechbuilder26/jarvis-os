@@ -21,7 +21,8 @@ This build adds Spotify Connect to the OS itself.
    picking a song in the Spotify app plays it on the Dot.
 3. **Music game:** the game picks a track, plays 10 seconds on the
    Dot, pauses, and asks Riley to guess. It uses the Spotify Web API
-   to tell the Dot what to play (see `src/music-game/spotify.py`).
+   to tell the Dot what to play (see
+   `overlay/mkosi.extra/usr/local/lib/jarvis/spotify.py`).
    That needs an OAuth token for Riley's account, made at the
    weekend, and the Dot visible as a device.
 
@@ -68,3 +69,40 @@ Either way, check on the device:
 - This whole part is **prepared, not built or tested**. No librespot
   binary is in this repo, no login is in it, and nothing here has
   played a song on a Dot. See `BUILD.md` and `STATUS.md`.
+
+## Update 2 package (Wi-Fi)
+
+Spotify and the music game arrive as Jarvis Update 2 over Wi-Fi,
+after the first USB image (orange ring, Notes off, update address).
+See `docs/JARVIS-UPDATES.md`. In the overlay now, all untested:
+
+- `jarvis-librespot.service` — runs librespot as JARVIS, login by
+  Spotify app discovery on home Wi-Fi, cached credentials in
+  `/var/lib/jarvis/librespot` on the Dot only. No password/token in
+  the unit, image or repo.
+- `jarvis-game.service` + `game_server.py` — localhost guess-the-song
+  score server; Spotify token in `/var/lib/jarvis/spotify.json`
+  (mode 600) on the Dot only.
+- Still to test on PC/Dot: librespot cross-build and PipeWire audio
+  backend, wake word over music, Spotify login, pinnad tool wiring
+  for "Hey Jarvis, play Spotify" and the game, and the 10-second
+  snippet pause flow. Units are enabled by
+  `overlay/.../system-preset/50-jarvis.preset`; verify with
+  `systemctl is-enabled jarvis-librespot jarvis-game`.
+
+## Update 2 test steps (PC/Dot)
+
+1. PC: `scripts/build-librespot.sh` in `nix develop`; confirm the
+   binary is ARM, then `scripts/apply-overlay.sh`, `git add` the
+   overlay in the Pinna checkout, build the Update 2 image.
+2. Dot after Wi-Fi install: `systemctl is-enabled jarvis-librespot
+   jarvis-game`, `curl -s http://127.0.0.1:8766/game/health`.
+3. Spotify app: JARVIS appears as a device; play a song to it.
+4. Voice: "Hey Jarvis, play Spotify", "play Venom by Eminem",
+   "pause". Wake word must still work over music.
+5. Game: "Hey Jarvis, play the music game" — snippet plays about
+   10 seconds, pauses, guess by name or singer, score after
+   5 rounds. Wrong twice reveals the answer.
+6. Token expiry: leave it a day; the game server refreshes the
+   Spotify token from the Dot-only config, or says plainly that
+   Spotify is not set up.
