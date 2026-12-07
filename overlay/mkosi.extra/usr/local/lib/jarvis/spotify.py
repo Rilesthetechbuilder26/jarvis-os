@@ -56,15 +56,46 @@ def list_devices(token):
 
 
 def playlist_tracks(token, playlist_id, limit=50):
-    """Return (title, artist) pairs from a playlist."""
+    """Return (title, artist, uri) triples from a playlist.
+
+    Local files and unavailable tracks are skipped: the game cannot
+    play them on the Dot.
+    """
     data = _call(token, "GET",
                  "/playlists/%s/tracks?limit=%d" % (playlist_id, limit))
     tracks = []
     for item in data.get("items", []):
         track = item.get("track") or {}
+        if not track.get("uri") or track.get("is_local"):
+            continue
         artists = ", ".join(a.get("name", "") for a in track.get("artists", []))
-        tracks.append((track.get("name", ""), artists))
+        tracks.append((track.get("name", ""), artists, track["uri"]))
     return tracks
+
+
+def refresh_access_token(client_id, client_secret, refresh_token):
+    """Trade a refresh token for a fresh access token.
+
+    Client id/secret and tokens live only on the Dot
+    (/var/lib/jarvis/, mode 600), never in this repo or an image.
+    Returns the new access token string.
+    """
+    if not (client_id and client_secret and refresh_token):
+        raise ValueError("Spotify login is not set up on the Dot yet.")
+    import base64
+    import urllib.parse
+    body = urllib.parse.urlencode({
+        "grant_type": "refresh_token",
+        "refresh_token": refresh_token,
+    }).encode()
+    auth = base64.b64encode(
+        ("%s:%s" % (client_id, client_secret)).encode()).decode()
+    req = urllib.request.Request(
+        "https://accounts.spotify.com/api/token", data=body,
+        headers={"Authorization": "Basic " + auth,
+                 "Content-Type": "application/x-www-form-urlencoded"})
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        return json.loads(resp.read().decode())["access_token"]
 
 
 def play_track(token, device_id, track_uri, position_ms=0):
@@ -76,3 +107,31 @@ def play_track(token, device_id, track_uri, position_ms=0):
 def pause(token, device_id):
     """Pause playback on the Dot."""
     return _call(token, "PUT", "/me/player/pause?device_id=" + device_id)
+
+
+def find_device(token, name="JARVIS"):
+    """Return the Spotify Connect device id for the Dot, or None."""
+    for device in list_devices(token).get("devices", []):
+        if device.get("name", "").lower() == name.lower():
+            return device.get("id")
+    return None
+
+
+def resume(token, device_id):
+    """Resume playback on the Dot ("Hey Jarvis, play Spotify")."""
+    return _call(token, "PUT", "/me/player/play?device_id=" + device_id, {})
+
+
+def search_tracks(token, query, limit=5):
+    """Search Spotify; return (title, artist, uri) triples."""
+    import urllib.parse
+    path = "/search?type=track&limit=%d&q=%s" % (
+        limit, urllib.parse.quote(query))
+    data = _call(token, "GET", path)
+    tracks = []
+    for track in (data.get("tracks") or {}).get("items", []):
+        if not track.get("uri") or track.get("is_local"):
+            continue
+        artists = ", ".join(a.get("name", "") for a in track.get("artists", []))
+        tracks.append((track.get("name", ""), artists, track["uri"]))
+    return tracks

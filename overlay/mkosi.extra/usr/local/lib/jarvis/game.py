@@ -59,9 +59,11 @@ class Round:
         guess = normalise(guess)
         if not guess:
             return False, "I did not hear a guess, sir."
-        if normalise(self.title) in guess or guess in normalise(self.title):
+        title = normalise(self.title)
+        if title in guess or (len(guess) >= 3 and guess in title):
             return True, "Correct, Mr Stark. It is %s." % self.title
-        if normalise(self.artist) in guess or guess in normalise(self.artist):
+        artist = normalise(self.artist)
+        if artist in guess or (len(guess) >= 3 and guess in artist):
             return True, "Correct, Mr Stark. That is %s." % self.artist
         if self.tries >= MAX_TRIES_PER_ROUND:
             return False, ("Not quite, sir. It was %s by %s."
