@@ -39,6 +39,12 @@ mkdir -p "$PINNA_ROOT/secrets/device"
 cp "$OVERLAY/config/standalone.toml" "$PINNA_ROOT/secrets/device/standalone.toml"
 if [ ! -f "$PINNA_ROOT/secrets/device/pinnad.toml" ]; then
   cp "$OVERLAY/config/device-example.toml" "$PINNA_ROOT/secrets/device/pinnad.toml"
+elif ! grep -q 'rilesthetechbuilder26.github.io/jarvis-os/manifest.json' \
+    "$PINNA_ROOT/secrets/device/pinnad.toml"; then
+  echo "WARNING: existing secrets/device/pinnad.toml has no Jarvis"
+  echo "[update] manifest address. Add it (see config/device-example.toml,"
+  echo "verify against Pinna v0.9.0 first) or Jarvis Wi-Fi updates will"
+  echo "not work. Not overwriting your existing device file."
 fi
 
 if [ -f "$OVERLAY/build/librespot" ]; then
@@ -51,4 +57,8 @@ else
   echo "The image will still build without it, but Spotify Connect will not be in it."
 fi
 
-echo "Overlay applied. Next: just all (see BUILD.md)."
+echo "Overlay applied. Reminder: Nix builds only git-tracked files,"
+echo "so git add the overlay files in the Pinna checkout before building."
+echo "Next: just all (see BUILD.md). Update 2 adds Spotify + music game,"
+echo "Update 3 adds movies (cinemas + library); see docs/MOVIES.md."
+echo "Wi-Fi updates: docs/JARVIS-UPDATES.md."

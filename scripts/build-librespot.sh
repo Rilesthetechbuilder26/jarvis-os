@@ -43,8 +43,26 @@ if [ ! -d "$REPO_ROOT/build/librespot-src" ]; then
     "$REPO_ROOT/build/librespot-src"
 fi
 
+command -v cargo >/dev/null || { echo "cargo not found. Run inside nix develop (Pinna checkout) or install Rust first."; exit 1; }
+if command -v rustup >/dev/null && ! rustup target list --installed | grep -qx armv7-unknown-linux-gnueabihf; then
+  echo "Rust target armv7-unknown-linux-gnueabihf is not installed."
+  echo "Add it (rustup target add armv7-unknown-linux-gnueabihf) or use"
+  echo "Pinna's nix develop shell, then run this script again."
+  exit 1
+fi
+
 cd "$REPO_ROOT/build/librespot-src"
-cargo build --release --target armv7-unknown-linux-gnueabihf
+echo "librespot source commit: $(git rev-parse --short HEAD)"
+# Audio backend: default features for now. Verify on the Dot that
+# playback goes through PipeWire and Hey Jarvis still wakes over
+# music; if not, rebuild with the backend Pinna's audio needs and
+# record the exact feature flags here. See docs/SPOTIFY.md.
+cargo build --release --locked --target armv7-unknown-linux-gnueabihf
 cp "target/armv7-unknown-linux-gnueabihf/release/librespot" "$REPO_ROOT/build/librespot"
+chmod +x "$REPO_ROOT/build/librespot"
 file "$REPO_ROOT/build/librespot"
+file "$REPO_ROOT/build/librespot" | grep -qi 'ARM' || {
+  echo "Built binary does not look like ARM; do not ship it in an update."
+  exit 1
+}
 echo "Built: $REPO_ROOT/build/librespot"
