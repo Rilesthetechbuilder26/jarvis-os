@@ -178,7 +178,7 @@ jobs:
             echo "Profile update1: librespot/game/movies services disabled, clips enabled."
           fi
           # Nix builds only git-tracked files in a flake checkout.
-          git add -A -- . ':!secrets'
+          git add -A .
           git status --short | head -50
 
       - name: Allow unprivileged user namespaces for mkosi sandbox
