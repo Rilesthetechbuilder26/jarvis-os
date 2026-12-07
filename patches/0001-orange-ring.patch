@@ -8,30 +8,30 @@ Then: just check && just web-check
 -/// LibreEcho's esphomed theme colours (esphomed.c profile()).
 -pub const LISTENING: Rgb = Rgb::new(72, 185, 255);
 +/// Jarvis OS: Iron Man orange main colour (was LibreEcho blue).
-+pub const LISTENING: Rgb = Rgb::new(255, 128, 0);
++pub const LISTENING: Rgb = Rgb::new(255, 77, 0);
  pub const THINKING: Rgb = Rgb::new(168, 115, 239);
  pub const ERROR: Rgb = Rgb::new(239, 80, 80);
  pub const MUTED: Rgb = Rgb::new(255, 0, 0);
 -pub const SPEAKING: Rgb = Rgb::new(90, 220, 230);
-+pub const SPEAKING: Rgb = Rgb::new(255, 170, 40);
++pub const SPEAKING: Rgb = Rgb::new(255, 128, 0);
  pub const AMBER: Rgb = Rgb::new(255, 160, 0);
  /// Volume meter colour (buttond.c show_meter on unmute).
 -pub const VOLUME: Rgb = Rgb::new(120, 200, 255);
-+pub const VOLUME: Rgb = Rgb::new(255, 140, 0);
++pub const VOLUME: Rgb = Rgb::new(255, 77, 0);
 --- a/design/ring.ts
 +++ b/design/ring.ts
 @@
  export const LED = {
 -  listening: [72, 185, 255],
-+  listening: [255, 128, 0],
++  listening: [255, 77, 0],
    thinking: [168, 115, 239],
    error: [239, 80, 80],
    muted: [255, 0, 0],
 -  speaking: [90, 220, 230],
-+  speaking: [255, 170, 40],
++  speaking: [255, 128, 0],
    amber: [255, 160, 0],
 -  volume: [120, 200, 255],
-+  volume: [255, 140, 0],
++  volume: [255, 77, 0],
    notification: [255, 215, 0],
    calibration: [120, 230, 170],
    pairing: [0, 90, 255],
