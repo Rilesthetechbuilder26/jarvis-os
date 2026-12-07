@@ -245,6 +245,15 @@ jobs:
           PY
           bash -n pinna/scripts/build-root.sh
 
+      - name: Register ARM binfmt (qemu) for mkosi armhf packages
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y qemu-user-static binfmt-support
+          sudo update-binfmts --enable qemu-arm || true
+          ls /proc/sys/fs/binfmt_misc/ | grep -i arm
+          cat /proc/sys/fs/binfmt_misc/qemu-arm
+
       - name: Build Jarvis image (kernel, models, root raw, boot)
         run: |
           set -euo pipefail
