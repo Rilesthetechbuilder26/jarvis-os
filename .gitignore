@@ -1,0 +1,23 @@
+# Build machine and device secrets — never commit these.
+secrets/
+blobs/
+build/
+mkosi.output/
+*.img
+*.key
+*.pub
+*.pem
+*.sig
+# Pinna upstream checkout, if you keep one beside this repo.
+pinna-upstream/
+# Python bytecode from the clips player / music game.
+__pycache__/
+*.pyc
+# OS files.
+.DS_Store
+
+# Jarvis update release outputs (published via GitHub, not committed here)
+updates/out/
+# Spotify / device tokens, wherever they are staged by mistake
+spotify.json
+*token*.json

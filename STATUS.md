@@ -107,3 +107,55 @@ Full report: `../UPDATE-0.9.0.md`.
   and the whole custom image. Flashing erases the Dot's settings;
   copy keys/prompt/password/Wi-Fi down first. No flashing without
   Riley's yes.
+
+## Jarvis Wi-Fi updates + Update 2 package — 2026-12-07
+
+Prepared locally, nothing pushed, nothing flashed, Dot not contacted.
+Plan: `../OTA-UPDATE-PLAN.md`; plain version: `docs/JARVIS-UPDATES.md`.
+
+- `config/device-example.toml` now carries the `[update]` manifest
+  address (GitHub Pages), clearly marked: verify Pinna v0.9.0
+  accepts it in `pinnad.toml` on Riley's PC before baking it into
+  the first image. Notes off, statistics off, manual updates.
+- `updates/manifest.template.json` + `scripts/make-jarvis-manifest.py`:
+  builds the manifest from release images with version-up, absolute
+  HTTPS, no-secrets and no-overwrite checks. Signing delegates to
+  Pinna tooling with the key on Riley's PC only; exact sign command
+  still to verify in the v0.9.0 checkout.
+- Update 2 (Wi-Fi): Spotify + music game. `jarvis-librespot.service`
+  and `jarvis-game.service` units added to the overlay;
+  `game_server.py` localhost score server written;
+  `spotify.py` now returns track URIs and can refresh a token;
+  `game.py` guess matching tightened. All untested on a Dot:
+  librespot build/audio backend, service enabling, Spotify login,
+  pinnad tool wiring and the snippet flow are PC/Dot test steps.
+- First build still has no Spotify Connect. Spotify login/tokens
+  live only on the Dot (`/var/lib/jarvis/`), never in this repo.
+
+## Update 2 verified + Update 3 movies package — 2026-12-07
+
+Prepared locally, nothing pushed, nothing flashed, Dot not contacted.
+
+- Update 2 (Wi-Fi, Spotify + music game) verified and gaps fixed:
+  `spotify.py` gained resume, search and JARVIS device discovery;
+  `game_server.py` gained `/spotify/play|resume|pause`,
+  `/game/next`, `/game/health`, shuffled rounds, self-pausing
+  10-second snippets and Spotify token refresh from the Dot-only
+  config. Jarvis units are enabled in-image by
+  `system-preset/50-jarvis.preset` (verify on Dot). Test steps in
+  `docs/SPOTIFY.md`. Still untested on hardware: librespot build,
+  PipeWire backend, login, pinnad tool wiring, wake over music.
+- Update 3 (Wi-Fi, movies) written: `movies.py` +
+  `movies_server.py` (localhost 8767) + `jarvis-movies.service` +
+  `config/movies-example.json` + `docs/MOVIES.md`. Cinemas via
+  API Cinéma (AU Hoyts/Event/Palace, free tier, 6-hour Dot cache,
+  town/cinema configurable, key Dot-only). Movie Library: space
+  `movie-library` actions `listmovies`/`getlibrarymeta` inspected;
+  no Dot-accessible endpoint/token exists today, so the tool
+  supports a future HTTPS bridge or an offline export file and
+  says plainly when unlinked. No pirated sources.
+- Weather/timers documented as settings now in
+  `docs/JARVIS-UPDATES.md` (Conversation Place, Tools; Notes off).
+- Prompt updated (movies, weather/timers, shorter answers);
+  standalone brain model noted as `gemini-3.5-flash-lite` after
+  `gemini-3.8-flash` timeouts on 2026-12-07.

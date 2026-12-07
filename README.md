@@ -1,7 +1,7 @@
 # Jarvis OS — Muse's build
 
 Jarvis OS is a custom voice-assistant operating system for the Amazon
-Echo Dot (2nd gen), built for Mr Stark. It is a fork and
+Echo Dot (2nd gen), built for Riley (Mr Stark). It is a fork and
 customisation of [Pinna](https://github.com/elsbrock/pinna) v0.9.0, not
 an operating system written from scratch.
 
@@ -28,11 +28,11 @@ games, and answers your questions.
   the manner of the MCU Jarvis. It is a similar voice, made with a
   legal voice service. It is not a clone or a sample of Paul Bettany,
   and no film audio is used. See `docs/VOICE.md`.
-- **Manner:** formal butler. He calls you "Mr Stark" or "sir".
+- **Manner:** formal butler. He calls Riley "Mr Stark" or "sir".
 - **Brain:** Gemini, through Pinna's Gemini adapter
   (`https://generativelanguage.googleapis.com`), with a free API key
-  from persons existing Google account. General questions, not just
-  timers and music. He answers every question that you asks, except
+  from Riley's existing Google account. General questions, not just
+  timers and music. He answers every question Riley asks, except
   dangerous or illegal things.
 - **MP3 voice clips:** fixed Jarvis phrases ("Yes, Mr Stark",
   "At your service, sir") can play from MP3 files stored on the Dot,
@@ -45,6 +45,16 @@ games, and answers your questions.
 - **Music games:** guess the song / music quiz. Jarvis plays a short
   part of a song from Spotify, Riley guesses the name or the singer,
   Jarvis keeps score. See `overlay/mkosi.extra/usr/local/lib/jarvis/game.py`.
+- **Movies:** Update 3 adds checking cinema session times for
+  Riley's town and searching his own Movie Library by voice.
+  See `docs/MOVIES.md`.
+- **Weather and timers:** Pinna settings now (Conversation Place,
+  Tools), not an update.
+- **Jarvis updates over Wi-Fi:** after the first USB flash, new
+  Jarvis versions install over Wi-Fi from Riley's own GitHub, signed
+  with his key — Jarvis updates, not Pinna updates. Update 2 adds
+  Spotify and the music game this way; Update 3 adds movies.
+  See `docs/JARVIS-UPDATES.md`.
 
 ## Status — honest
 
@@ -53,7 +63,7 @@ Updated 2026-12-06 for Pinna v0.9.0 (check only; see
 standalone as Jarvis. No custom image has been built or flashed.
 See `STATUS.md`
 for exactly what is done, what is prepared but untested, and what
-still needs a PC and Dot at the weekend.
+still needs Riley's PC and Dot at the weekend.
 
 **No flashable image was built tonight.** There is no
 `pinna.root.img` or `pinna-boot.img` in this repo, and none is claimed.
@@ -70,7 +80,7 @@ game) was only syntax-checked on the build machine.
 | --- | --- |
 | `config/standalone.toml` | Pinna standalone config for Jarvis: Gemini chat, ElevenLabs / OpenAI speech, the Jarvis prompt, "One moment, sir." Placeholders only — no keys. |
 | `config/jarvis-prompt.txt` | The system prompt, under Pinna's 4,000-character limit. |
-| `config/device-example.toml` | Example device identity for the image (`[device] name`). |
+| `config/device-example.toml` | Example device identity + Jarvis update address (`[device]`, `[update]`; verify `[update]` against Pinna v0.9.0 before baking in). |
 | `overlay/mkosi.conf.d/20-jarvis.conf` | mkosi fragment: extra packages for Jarvis (MP3 playback). |
 | `overlay/mkosi.extra/` | Files copied into the image: the clips player, the music game, its systemd unit. |
 | `scripts/apply-overlay.sh` | Copies this overlay onto a Pinna checkout. Weekend step, not run yet. |
@@ -79,6 +89,11 @@ game) was only syntax-checked on the build machine.
 | `overlay/mkosi.extra/usr/local/lib/jarvis/game.py` | Guess the song / music quiz, with `spotify.py` for Spotify. |
 | `docs/VOICE.md` | The voice choice and the legal line. |
 | `docs/SPOTIFY.md` | How Spotify Connect and the game use Spotify. |
+| `docs/JARVIS-UPDATES.md` | Jarvis Wi-Fi updates (not Pinna updates), Update 1 USB, Update 2 Spotify + music game, Update 3 movies, weather/timers settings. |
+| `docs/MOVIES.md` | Update 3: cinema session times + Movie Library search, setup and tests. |
+| `config/movies-example.json` | Example Dot-only movies config (town/cinema, keys, library bridge/export). Placeholders only. |
+| `updates/manifest.template.json` | GitHub Pages update manifest shape. |
+| `scripts/make-jarvis-manifest.py` | Builds/checks a signed Jarvis update manifest on Riley's PC. |
 | `docs/WEEKEND.md` | The weekend checklist: unlock, flash, Wi-Fi, keys, tests. |
 | `docs/COMPARE.md` | The build-off scorecard for comparing the two builds. |
 | `BUILD.md` | Exact build commands, dependencies, blockers. |
