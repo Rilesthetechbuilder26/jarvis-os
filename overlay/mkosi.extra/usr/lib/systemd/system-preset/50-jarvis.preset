@@ -1,0 +1,8 @@
+# Jarvis services enabled in the image (systemd preset).
+# Update 2: Spotify + music game. Update 3: movies tool.
+# Verify on the Dot after flashing: systemctl is-enabled
+# jarvis-librespot jarvis-game jarvis-movies
+enable jarvis-librespot.service
+enable jarvis-game.service
+enable jarvis-movies.service
+enable jarvis-clips.service
