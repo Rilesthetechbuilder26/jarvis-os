@@ -13,7 +13,9 @@ base inside Jarvis; the updates are yours.
 The first custom Jarvis image goes on with the cable, root and boot
 together, only with Riley's yes. It has:
 
-- the orange ring, 255, 77, 0
+- the orange ring, 255, 77, 0 (the already-built Update 1
+  artifact still has a purple thinking ring; future builds make
+  thinking orange too, as Riley asked on 2026-12-08)
 - Notes **off** (more private, nothing sent to Gemini)
 - statistics **off**
 - Install updates: **Manually**
@@ -47,7 +49,37 @@ Check movies, sir:
   export file is set up on the Dot. No downloads, no pirated
   sources.
 
+### Update 4 — over Wi-Fi, no cable
+
+Ring colour picker, sir — change the ring light colour from
+your phone:
+
+- Presets (Jarvis orange 255,77,0 is the default, Pinna blue,
+  cyan, purple, green, pink, gold, white) plus any custom colour.
+- Listening, thinking, speaking and volume follow your colour,
+  live, no restart. Thinking is your exact colour (orange
+  255,77,0 by default) and still spins, so you can tell it apart.
+  Mute and error always stay red, so red still means
+  "mics off / something failed". Timer stays amber.
+- Your colour is kept on the Dot, so it survives restarts and
+  later Jarvis updates.
+- Brightness stays where it is now: dashboard Voice > Ring.
+  The colour picker itself is in the Jarvis phone app, talking
+  to the Dot on your home Wi-Fi with a token only you set.
+  Full design and test steps: `docs/LED-RING.md`.
+
 Later Jarvis updates work the same way.
+
+### Private Update G — Riley only, never in the buyer pack
+
+Game downloads to Riley's PC: "Hey Jarvis, download this game"
+on Steam or Epic while he is out, update installed games,
+Wake-on-LAN, and download progress in his phone app. This is
+Riley's private update, signed with his key, for his Dot only.
+Buyers do not get it, it is not in the buyer guide, and the
+service stays disabled in every buyer-safe build profile.
+Full design, setup and honest limits (Epic clicks, Wi-Fi wake):
+`docs/PRIVATE-GAME-DOWNLOADS.md`.
 
 ## Weather and timers — settings now, not an update
 
