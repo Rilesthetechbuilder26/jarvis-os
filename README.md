@@ -50,10 +50,22 @@ games, and answers your questions.
   See `docs/MOVIES.md`.
 - **Weather and timers:** Pinna settings now (Conversation Place,
   Tools), not an update.
+- **Ring colour:** orange 255,77,0 compiled in; future builds
+  include orange thinking (the already-built Update 1 artifact
+  still has purple thinking). Update 4 adds a colour picker from
+  Riley's phone (presets + custom RGB; thinking follows the
+  chosen colour and still spins; mute/error stay red, timer
+  amber). See `docs/LED-RING.md`.
+- **Private game downloads (Riley only):** Private Update G adds
+  "Hey Jarvis, download this game" to Riley's PC (Steam/Epic),
+  updates, Wake-on-LAN and progress in his phone app. Never in
+  the buyer pack; service disabled in buyer-safe profiles.
+  See `docs/PRIVATE-GAME-DOWNLOADS.md`.
 - **Jarvis updates over Wi-Fi:** after the first USB flash, new
   Jarvis versions install over Wi-Fi from Riley's own GitHub, signed
   with his key — Jarvis updates, not Pinna updates. Update 2 adds
-  Spotify and the music game this way; Update 3 adds movies.
+  Spotify and the music game this way; Update 3 adds movies;
+  Update 4 adds the ring colour picker.
   See `docs/JARVIS-UPDATES.md`.
 
 ## Status — honest
@@ -91,6 +103,12 @@ game) was only syntax-checked on the build machine.
 | `docs/SPOTIFY.md` | How Spotify Connect and the game use Spotify. |
 | `docs/JARVIS-UPDATES.md` | Jarvis Wi-Fi updates (not Pinna updates), Update 1 USB, Update 2 Spotify + music game, Update 3 movies, weather/timers settings. |
 | `docs/MOVIES.md` | Update 3: cinema session times + Movie Library search, setup and tests. |
+| `docs/LED-RING.md` | Orange ring incl. thinking in future builds; Update 4 colour picker from the phone (thinking follows chosen colour; mute/error red, timer amber). |
+| `scripts/apply-ring-picker.py` | Fail-loud Pinna patch for Update 4: palette in `anim.rs`, `ring_colour` + `ring.json` polling in `leds.rs`. Verify against v0.9.0. |
+| `config/ring-example.json` | Example Dot-only ring config (colour, LAN host/token for the phone app). Placeholders only. |
+| `docs/PRIVATE-GAME-DOWNLOADS.md` | Private Update G (Riley only): Steam/Epic downloads to his PC, Wake-on-LAN, phone-app progress. Never in the buyer pack. |
+| `pc-agent/` | Tiny PC agent for Private Update G (Riley's PC only, stdlib Python, token, LAN only). |
+| `config/games-example.json` | Example Dot-only private games config (PC address, tokens, MAC). Placeholders only. |
 | `config/movies-example.json` | Example Dot-only movies config (town/cinema, keys, library bridge/export). Placeholders only. |
 | `updates/manifest.template.json` | GitHub Pages update manifest shape. |
 | `scripts/make-jarvis-manifest.py` | Builds/checks a signed Jarvis update manifest on Riley's PC. |

@@ -159,3 +159,74 @@ Prepared locally, nothing pushed, nothing flashed, Dot not contacted.
 - Prompt updated (movies, weather/timers, shorter answers);
   standalone brain model noted as `gemini-3.5-flash-lite` after
   `gemini-3.8-flash` timeouts on 2026-12-07.
+
+## Update 4 ring colour picker package — 2026-12-07
+
+Prepared locally, nothing pushed, nothing flashed, Dot not contacted.
+Riley asked to change settings and ring light colour from his phone;
+OS picker first, then the phone app. Design: `docs/LED-RING.md`.
+
+- Overlay `ring.py` + `ring_server.py` + `jarvis-ring.service`
+  (preset-enabled; dormant in Update 1 profile): presets incl.
+  Jarvis orange 255,77,0 default and Pinna blue, custom RGB
+  validated 0–255, persisted atomically in
+  `/var/lib/jarvis/ring.json` (mode 600) so it survives updates.
+  Localhost 8768 by default; LAN binding for the phone app
+  requires a Dot-only token (`X-Jarvis-Token` on POST), refused
+  without one. Example: `config/ring-example.json`.
+- `scripts/apply-ring-picker.py`: fail-loud anchored patch —
+  `anim.rs` Palette/render_with/speaking_with (render() unchanged),
+  `leds.rs` LedState.ring_colour + ~1s ring.json polling, live
+  recolour of listening/thinking/speaking/volume/boot/
+  confirm-recording. Riley 2026-12-08: "Change the purple ring
+  light" — thinking is the exact chosen base colour (orange
+  255,77,0 default) and keeps its spinning motion. Mute/error red,
+  timer amber, notification, pairing, calibration, confirm
+  untouched. Written against the v0.5.0
+  reference + v0.9.0 colour constants; leds.rs anchors MUST be
+  verified against the v0.9.0 checkout (CI profile update4/full
+  runs the patcher and fails loudly on drift).
+- Workflow: `update4`/`full`/`private` profiles apply the patcher
+  after the orange sed + overlay and verify markers, palette
+  thinking, orange compiled THINKING, muted red and timer amber.
+  Future builds of any profile sed THINKING to 255,77,0 in
+  anim.rs + ring.ts; `update1` still disables jarvis-ring. The
+  already-built run #8 Update 1 artifact keeps purple thinking.
+- Not done: native dashboard colour row (proto/generated/api —
+  later), design/ring.ts legend mirror, phone app card (next
+  step; endpoint contract in docs/LED-RING.md), hardware test.
+  Update 1 image itself was built on GitHub Actions run #8
+  (jarvis-1.0.0-update1) and awaits download/seal/flash tomorrow.
+
+## Private Update G game downloads package — 2026-12-08
+
+Prepared locally, nothing pushed, nothing flashed, Dot/PC not
+contacted. Riley asked to build the Steam/Epic download update;
+it is his private feature (see the private-vs-buyer rules), not
+buyer pack, and public numbering 2/3/4 is unchanged.
+
+- Dot: `games.py` + `games_server.py` (localhost 8769) +
+  `jarvis-games.service`; download/update/list/wake/status/
+  progress endpoints, short spoken messages, Wake-on-LAN magic
+  packet + wait-for-agent, config/secrets Dot-only
+  `/var/lib/jarvis/games.json` (example
+  `config/games-example.json`). Phone-app progress needs LAN
+  binding + a separate app token, refused without one.
+- PC: `pc-agent/jarvis_pc_agent.py` (stdlib only, LAN 8770,
+  token required, refuses to start without one) +
+  `pc-agent/wake_pc.py` + example config + README. Steam via
+  `steam://install` / `steam://validate`, progress parsed from
+  `appmanifest_*.acf` across `libraryfolders.vdf` libraries,
+  name resolution from installed games + config aliases only
+  (no scraping, no passwords). Epic via launcher protocol +
+  `.item` manifests, honestly unverified/click-may-be-needed,
+  no silent install, no fake progress.
+- Preset ships `jarvis-games` DISABLED; workflow profile
+  `private` enables + verifies it, buyer-safe profiles
+  (update1/update4/full) fail loudly if it is enabled.
+  `docs/PRIVATE-GAME-DOWNLOADS.md` carries setup, security,
+  buyer-strip list and test steps.
+- Untested on hardware: Dot service, PC agent against real
+  Steam/Epic, pinnad tool wiring, phone-app progress, and
+  Wake-on-LAN (PC on Wi-Fi: off-wake unreliable, Ethernet
+  reliable, sleep-wake to test).

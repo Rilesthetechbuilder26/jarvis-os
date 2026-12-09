@@ -126,7 +126,8 @@ then confirm Notes off, statistics off, Install updates Manually.
 
 What the workflow does: clones Pinna `v0.9.0` and verifies the commit
 `f028e0a218ffce2ee75377689289ad7465e59fa1`; applies the exact orange
-ring (255,77,0 listening/volume, 255,128,0 speaking) to
+ring (255,77,0 listening/thinking/volume, 255,128,0 speaking;
+error/muted red and timer amber verified unchanged) to
 `crates/pinna-hal/src/anim.rs` and `design/ring.ts`, failing if the
 stock colours are not found; applies the Jarvis overlay; writes the
 device config with the Jarvis update address

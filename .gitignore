@@ -21,3 +21,7 @@ updates/out/
 # Spotify / device tokens, wherever they are staged by mistake
 spotify.json
 *token*.json
+# Private game downloads (Riley only): real PC agent config + jobs
+pc-agent/pc-agent.json
+pc-agent/jobs.json
+games.json
