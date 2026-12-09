@@ -1,8 +1,14 @@
 # Jarvis services enabled in the image (systemd preset).
 # Update 2: Spotify + music game. Update 3: movies tool.
+# Update 4: ring colour picker.
+# Private Update G: game downloads (Riley only) — DISABLED here
+# on purpose. Only the workflow "private" profile enables it;
+# update1/update4/full (buyer-safe) builds must keep it off.
 # Verify on the Dot after flashing: systemctl is-enabled
-# jarvis-librespot jarvis-game jarvis-movies
+# jarvis-librespot jarvis-game jarvis-movies jarvis-ring jarvis-games
 enable jarvis-librespot.service
 enable jarvis-game.service
 enable jarvis-movies.service
+enable jarvis-ring.service
+disable jarvis-games.service
 enable jarvis-clips.service
