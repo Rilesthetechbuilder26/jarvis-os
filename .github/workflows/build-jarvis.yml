@@ -35,13 +35,15 @@ name: Build Jarvis OS image
         default: "1.0.0"
         type: string
       profile:
-        description: "update1 = orange ring + Jarvis updates address, Spotify/game/movies services off. full = also enable those services (librespot binary still not built in CI)."
+        description: "update1 = orange ring incl. thinking + Jarvis updates address, Spotify/game/movies/ring/games services off. update4 = full + ring colour picker patch. full = also enable those services (librespot binary still not built in CI). private = Riley only, full + ring patch + private game downloads service on; never a buyer build."
         required: true
         default: "update1"
         type: choice
         options:
           - update1
+          - update4
           - full
+          - private
 
 permissions:
   contents: read
@@ -111,29 +113,36 @@ jobs:
           ring=pinna/design/ring.ts
           test -f "$anim" && test -f "$ring" || { echo "::error::ring colour files not found in Pinna $PINNA_TAG"; exit 1; }
           # Fail loudly if upstream colours changed: each pattern must match once.
-          for pat in 'Rgb::new(72, 185, 255)' 'Rgb::new(90, 220, 230)' 'Rgb::new(120, 200, 255)'; do
+          for pat in 'Rgb::new(72, 185, 255)' 'Rgb::new(168, 115, 239)' 'Rgb::new(90, 220, 230)' 'Rgb::new(120, 200, 255)'; do
             grep -qF "$pat" "$anim" || { echo "::error::$anim: expected stock colour $pat not found"; exit 1; }
           done
-          for pat in 'listening: [72, 185, 255]' 'speaking: [90, 220, 230]' 'volume: [120, 200, 255]'; do
+          for pat in 'listening: [72, 185, 255]' 'thinking: [168, 115, 239]' 'speaking: [90, 220, 230]' 'volume: [120, 200, 255]'; do
             grep -qF "$pat" "$ring" || { echo "::error::$ring: expected stock colour $pat not found"; exit 1; }
           done
           sed -i \
             -e 's/Rgb::new(72, 185, 255)/Rgb::new(255, 77, 0)/' \
+            -e 's/Rgb::new(168, 115, 239)/Rgb::new(255, 77, 0)/' \
             -e 's/Rgb::new(90, 220, 230)/Rgb::new(255, 128, 0)/' \
             -e 's/Rgb::new(120, 200, 255)/Rgb::new(255, 77, 0)/' \
             "$anim"
           sed -i \
             -e 's/listening: \[72, 185, 255\]/listening: [255, 77, 0]/' \
+            -e 's/thinking: \[168, 115, 239\]/thinking: [255, 77, 0]/' \
             -e 's/speaking: \[90, 220, 230\]/speaking: [255, 128, 0]/' \
             -e 's/volume: \[120, 200, 255\]/volume: [255, 77, 0]/' \
             "$ring"
           grep -qF 'LISTENING: Rgb = Rgb::new(255, 77, 0)' "$anim" || { echo "::error::orange LISTENING not in $anim"; exit 1; }
+          grep -qF 'THINKING: Rgb = Rgb::new(255, 77, 0)' "$anim" || { echo "::error::orange THINKING not in $anim"; exit 1; }
           grep -qF 'SPEAKING: Rgb = Rgb::new(255, 128, 0)' "$anim" || { echo "::error::orange SPEAKING not in $anim"; exit 1; }
           grep -qF 'VOLUME: Rgb = Rgb::new(255, 77, 0)' "$anim" || { echo "::error::orange VOLUME not in $anim"; exit 1; }
           grep -qF 'listening: [255, 77, 0]' "$ring" || { echo "::error::orange listening not in $ring"; exit 1; }
+          grep -qF 'thinking: [255, 77, 0]' "$ring" || { echo "::error::orange thinking not in $ring"; exit 1; }
           grep -qF 'speaking: [255, 128, 0]' "$ring" || { echo "::error::orange speaking not in $ring"; exit 1; }
           grep -qF 'volume: [255, 77, 0]' "$ring" || { echo "::error::orange volume not in $ring"; exit 1; }
-          echo "Orange ring verified in anim.rs and ring.ts."
+          grep -qF 'pub const ERROR: Rgb = Rgb::new(239, 80, 80);' "$anim" || { echo "::error::error red changed in $anim"; exit 1; }
+          grep -qF 'pub const MUTED: Rgb = Rgb::new(255, 0, 0);' "$anim" || { echo "::error::muted red changed in $anim"; exit 1; }
+          grep -qF 'pub const AMBER: Rgb = Rgb::new(255, 160, 0);' "$anim" || { echo "::error::timer amber changed in $anim"; exit 1; }
+          echo "Orange ring incl. thinking verified in anim.rs and ring.ts; error/muted red and timer amber unchanged."
 
       - name: Apply Jarvis overlay and device config
         run: |
@@ -152,6 +161,12 @@ jobs:
           for f in \
             mkosi/mkosi.conf.d/20-jarvis.conf \
             mkosi/mkosi.extra/usr/local/lib/jarvis/clips.py \
+            mkosi/mkosi.extra/usr/local/lib/jarvis/ring.py \
+            mkosi/mkosi.extra/usr/local/lib/jarvis/ring_server.py \
+            mkosi/mkosi.extra/usr/local/lib/jarvis/games.py \
+            mkosi/mkosi.extra/usr/local/lib/jarvis/games_server.py \
+            mkosi/mkosi.extra/usr/lib/systemd/system/jarvis-ring.service \
+            mkosi/mkosi.extra/usr/lib/systemd/system/jarvis-games.service \
             mkosi/mkosi.extra/usr/lib/systemd/system-preset/50-jarvis.preset \
             secrets/device/standalone.toml \
             secrets/device/pinnad.toml; do
@@ -172,14 +187,49 @@ jobs:
               -e 's/^enable jarvis-librespot\.service$/disable jarvis-librespot.service/' \
               -e 's/^enable jarvis-game\.service$/disable jarvis-game.service/' \
               -e 's/^enable jarvis-movies\.service$/disable jarvis-movies.service/' \
+              -e 's/^enable jarvis-ring\.service$/disable jarvis-ring.service/' \
               "$preset"
             grep -q '^disable jarvis-librespot.service$' "$preset" || { echo "::error::librespot preset not disabled for update1"; exit 1; }
+            grep -q '^disable jarvis-ring.service$' "$preset" || { echo "::error::ring preset not disabled for update1"; exit 1; }
             grep -q '^enable jarvis-clips.service$' "$preset" || { echo "::error::clips preset missing"; exit 1; }
-            echo "Profile update1: librespot/game/movies services disabled, clips enabled."
+            echo "Profile update1: librespot/game/movies/ring services disabled, clips enabled."
+          fi
+          # Private game downloads (Private Update G, Riley only):
+          # the preset ships jarvis-games DISABLED. Only the
+          # private profile turns it on; every buyer-safe profile
+          # (update1/update4/full) must keep it off, fail-loud.
+          preset=mkosi/mkosi.extra/usr/lib/systemd/system-preset/50-jarvis.preset
+          if [ "$JARVIS_PROFILE" = "private" ]; then
+            sed -i 's/^disable jarvis-games\.service$/enable jarvis-games.service/' "$preset"
+            grep -q '^enable jarvis-games.service$' "$preset" || { echo "::error::jarvis-games preset not enabled for private profile"; exit 1; }
+            echo "Profile private: jarvis-games enabled (Riley only, never a buyer build)."
+          else
+            grep -q '^disable jarvis-games.service$' "$preset" || { echo "::error::jarvis-games must stay disabled in buyer-safe profile $JARVIS_PROFILE"; exit 1; }
+            echo "Profile $JARVIS_PROFILE: jarvis-games disabled (private feature, buyer-safe)."
           fi
           # Nix builds only git-tracked files in a flake checkout.
           git add -A .
           git status --short | head -50
+
+      - name: Ring colour picker patch (Update 4, fail-loud anchors)
+        if: inputs.profile != 'update1'
+        run: |
+          set -euo pipefail
+          # Patches anim.rs (Palette/render_with) and leds.rs
+          # (ring_colour state, /var/lib/jarvis/ring.json polling).
+          # Anchors are exact; if Pinna v0.9.0 differs this fails
+          # loudly instead of building a ring that ignores the
+          # picker. Thinking follows the chosen colour (orange by
+          # default); mute/error stay red and timer amber (checked).
+          python3 jarvis-os/scripts/apply-ring-picker.py pinna
+          grep -q 'Jarvis ring colour picker (Update 4)' pinna/crates/pinna-hal/src/anim.rs
+          grep -q 'Jarvis ring colour picker (Update 4)' pinna/crates/pinnad/src/leds.rs
+          grep -q 'pub thinking: Rgb' pinna/crates/pinna-hal/src/anim.rs
+          grep -q 'spin(palette.thinking' pinna/crates/pinna-hal/src/anim.rs
+          grep -q 'pub const THINKING: Rgb = Rgb::new(255, 77, 0);' pinna/crates/pinna-hal/src/anim.rs
+          grep -q 'pub const MUTED: Rgb = Rgb::new(255, 0, 0);' pinna/crates/pinna-hal/src/anim.rs
+          grep -q 'pub const AMBER: Rgb = Rgb::new(255, 160, 0);' pinna/crates/pinna-hal/src/anim.rs
+          cd pinna && git add -A . && git status --short | head -50
 
       - name: Allow unprivileged user namespaces for mkosi sandbox
         run: |
@@ -285,7 +335,7 @@ jobs:
           cp pinna/build/pinna-boot.img artifacts/pinna-boot.img
           cat > artifacts/README-DO-NOT-FLASH-YET.txt <<EOF
           Jarvis $JARVIS_VERSION (profile $JARVIS_PROFILE), built on GitHub Actions.
-          Pinna base: $PINNA_TAG ($PINNA_COMMIT). Orange ring 255,77,0.
+          Pinna base: $PINNA_TAG ($PINNA_COMMIT). Orange ring 255,77,0 incl. thinking.
           Jarvis update address baked in. Notes off, statistics off,
           Install updates Manually — confirm in the dashboard after flashing.
 
