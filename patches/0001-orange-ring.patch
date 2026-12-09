@@ -9,7 +9,8 @@ Then: just check && just web-check
 -pub const LISTENING: Rgb = Rgb::new(72, 185, 255);
 +/// Jarvis OS: Iron Man orange main colour (was LibreEcho blue).
 +pub const LISTENING: Rgb = Rgb::new(255, 77, 0);
- pub const THINKING: Rgb = Rgb::new(168, 115, 239);
+-pub const THINKING: Rgb = Rgb::new(168, 115, 239);
++pub const THINKING: Rgb = Rgb::new(255, 77, 0);
  pub const ERROR: Rgb = Rgb::new(239, 80, 80);
  pub const MUTED: Rgb = Rgb::new(255, 0, 0);
 -pub const SPEAKING: Rgb = Rgb::new(90, 220, 230);
@@ -24,7 +25,8 @@ Then: just check && just web-check
  export const LED = {
 -  listening: [72, 185, 255],
 +  listening: [255, 77, 0],
-   thinking: [168, 115, 239],
+-  thinking: [168, 115, 239],
++  thinking: [255, 77, 0],
    error: [239, 80, 80],
    muted: [255, 0, 0],
 -  speaking: [90, 220, 230],
