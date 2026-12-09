@@ -1,0 +1,20 @@
+[Unit]
+Description=Jarvis ring colour picker (Update 4)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/usr/local/lib/jarvis
+ExecStart=/usr/bin/python3 /usr/local/lib/jarvis/ring_server.py
+Restart=on-failure
+RestartSec=5
+StateDirectory=jarvis
+# Colour + optional phone-app LAN token live in
+# /var/lib/jarvis/ring.json on the Dot only (mode 600).
+# Default binding is localhost; LAN binding requires the token.
+# See config/ring-example.json and docs/LED-RING.md.
+# Nothing secret is in this unit, the image, or the repo.
+
+[Install]
+WantedBy=multi-user.target

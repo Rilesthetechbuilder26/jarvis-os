@@ -1,0 +1,21 @@
+[Unit]
+Description=Jarvis private game downloads (Steam/Epic to Riley's PC)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/usr/local/lib/jarvis
+ExecStart=/usr/bin/python3 /usr/local/lib/jarvis/games_server.py
+Restart=on-failure
+RestartSec=5
+StateDirectory=jarvis
+# PRIVATE, Riley only — never enabled in buyer profiles.
+# Config/secrets live in /var/lib/jarvis/games.json on the Dot
+# only (mode 600): PC address, PC agent token, phone app token,
+# PC MAC for Wake-on-LAN. See config/games-example.json and
+# docs/PRIVATE-GAME-DOWNLOADS.md. Nothing secret is in this
+# unit, the image, or the repo.
+
+[Install]
+WantedBy=multi-user.target
