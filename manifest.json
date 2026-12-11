@@ -1,0 +1,21 @@
+{
+  "boot": {
+    "sha256": "488f3e2c42a02ce39bb341237aecdb96e59b916937e05d769bee2c734684c5c4",
+    "size": 16777216,
+    "url": "pinna-boot.img"
+  },
+  "channel": "stable",
+  "requires": {
+    "boot_level": 1,
+    "models": [
+      "echo-dot-2"
+    ]
+  },
+  "root": {
+    "sha256": "1aa753b895097660b635323b0cce7e52e10f23e937aefc8404e9a16bdafe48e2",
+    "size": 133607424,
+    "url": "https://github.com/Rilesthetechbuilder26/jarvis-os/releases/download/jarvis-v1.0.1/pinna-1.0.1.root.img"
+  },
+  "summary": "Jarvis 1.0.1. Orange thinking ring.",
+  "version": "1.0.1"
+}
